@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radgridr – Fichiers VRChat</title>
+<style>
+body{margin:0 auto;max-width:760px;padding:48px 20px;background:#12151a;color:#e6e3da;font:16px/1.5 system-ui,sans-serif}
+h1{margin:0;font-size:2rem}
+p{color:#a5a9b0}
+li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #2b3038}
+ul{list-style:none;padding:0}
+a{color:#e0b75e;overflow-wrap:anywhere}
+button{background:#2b3038;color:inherit;border:0;border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Radgridr</h1>
+<p>Fichiers chargés par mes mondes VRChat.</p>
+<ul id="files"></ul>
+<p id="status">Chargement…</p>
+<script>
+const list = document.getElementById("files"), status = document.getElementById("status");
+fetch("https://api.github.com/repos/MitsuriSigma/MitsuriSigma.github.io/git/trees/main?recursive=1")
+.then(r => { if (!r.ok) throw r.status; return r.json(); })
+.then(d => {
+const files = d.tree.filter(f => f.type === "blob" && f.path.startsWith("vrchat/"));
+for (const f of files) {
+const url = location.origin + "/" + f.path.split("/").map(encodeURIComponent).join("/");
+const li = document.createElement("li"), a = document.createElement("a"), b = document.createElement("button");
+a.href = url; a.textContent = f.path.slice(7);
+b.textContent = "Copier l'URL";
+b.onclick = () => navigator.clipboard.writeText(url).then(() => { b.textContent = "Copié"; setTimeout(() => b.textContent = "Copier l'URL", 1500); });
+li.append(a, b); list.append(li);
+}
+status.textContent = files.length ? "" : "Aucun fichier pour le moment.";
+})
+.catch(() => status.textContent = "Liste indisponible, réessaie plus tard.");
+</script>
+</body>
+</html>
